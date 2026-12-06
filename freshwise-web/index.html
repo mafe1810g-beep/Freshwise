@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f6f0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Freshwise">
+<meta name="description" content="Alimentos bajo control, hogares con más ahorro.">
+<link rel="icon" type="image/png" href="img/icono.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<title>Freshwise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="sinsesion">
+<header class="top">
+  <div class="logo"><img src="img/logo-horizontal.png" alt="Freshwise"></div>
+  <div class="hr">
+    <button class="planchip" id="planchip" data-act="verPlanes">Plan gratis</button>
+    <button class="btn sec peq" data-act="ajustes" title="Ajustes">⚙️</button>
+  </div>
+</header>
+
+<div class="app">
+  <aside class="side">
+    <button class="navbtn" data-tab="ini"><span class="ic">🏠</span>Inicio</button>
+    <button class="navbtn" data-tab="inv"><span class="ic">📦</span>Mi nevera</button>
+    <button class="navbtn" data-tab="sal"><span class="ic">🍲</span>Recetas</button>
+    <button class="navbtn" data-tab="com"><span class="ic">🛒</span>Compras</button>
+    <button class="navbtn" data-tab="per"><span class="ic">👤</span>Perfil</button>
+    <div class="ahorro"><b>Alimentos bajo control</b>Hogares con más ahorro.</div>
+  </aside>
+  <main id="vista"></main>
+</div>
+
+<nav class="bottom">
+  <button class="navbtn" data-tab="ini"><span class="ic">🏠</span>Inicio</button>
+  <button class="navbtn" data-tab="inv"><span class="ic">📦</span>Nevera</button>
+  <button class="navbtn" data-tab="sal"><span class="ic">🍲</span>Recetas</button>
+  <button class="navbtn" data-tab="com"><span class="ic">🛒</span>Compras</button>
+  <button class="navbtn" data-tab="per"><span class="ic">👤</span>Perfil</button>
+</nav>
+
+<div id="modal" class="modal hidden"><div class="sheet" id="sheet"></div></div>
+<div id="auth" class="auth hidden"></div>
+<div id="toast" class="toast"></div>
+<input type="file" id="camara" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="archivo" accept="application/json" class="hidden">
+
+<script src="js/basedatos.js"></script>
+<script src="js/demo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
