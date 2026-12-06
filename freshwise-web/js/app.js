@@ -82,7 +82,7 @@ const PISTAS = [
  [/pollo|carne|res|cerdo|pescado|tilapia|chorizo|salchich|jamon|mortadela/, 'Carne, pollo y pescado'],
  [/leche|queso|yogurt|yogur|mantequilla|crema/, 'Lácteos'],
  [/huevo/, 'Huevos'],
- [/\bpan\b|pandebono|croissant|galleta|tajado/, 'Pan y panadería'],
+ [/\bpan\b|pandebono|croissant|galleta|tajado|arepa|almojabana|bunuelo/, 'Pan y panadería'],
  [/arroz|pasta|espagueti|fideo|lenteja|frijol|aceite|azucar|harina|avena|cafe|atun|sardina|sal\b/, 'Granos, pastas y empacados'],
  [/helado|congelad|hamburguesa/, 'Congelados']
 ];
@@ -236,7 +236,7 @@ function emojiDe(nombre){ return CATS[sugerirCategoria(nombre)].ic; }
 function render(){
   const auth = document.getElementById('auth');
   document.body.classList.toggle('sinsesion', !sesion);
-  if(!sesion){ auth.innerHTML = vistaAuth(); auth.classList.remove('hidden'); return; }
+  if(!sesion){ auth.innerHTML = vistaAuth(); auth.classList.remove('hidden'); avisarAsistente(); return; }
   auth.classList.add('hidden');
   document.querySelectorAll('.navbtn[data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === vista));
   const chip = document.getElementById('planchip');
@@ -246,6 +246,11 @@ function render(){
   document.getElementById('vista').innerHTML = f();
   window.scrollTo(0,0);
   if(vista === 'per') cargarQR();
+  avisarAsistente();
+}
+/* El asistente (js/asistente.js) se entera de cada cambio de pantalla y de sesión */
+function avisarAsistente(){
+  if(typeof Asistente !== 'undefined') Asistente.alRender();
 }
 
 function vistaInicio(){
@@ -716,12 +721,20 @@ async function procesarFactura(file){
   try{
     const {lectura, miniatura} = await prepararImagen(file);
     await cargarTesseract();
-    const { data } = await Tesseract.recognize(lectura, 'spa', {
-      logger: m => {
-        const el = document.getElementById('progreso');
-        if(el && m.status) el.textContent = `Reconociendo texto… ${Math.round((m.progress||0)*100)}%`;
-      }
-    });
+    const logger = m => {
+      const el = document.getElementById('progreso');
+      if(el && m.status) el.textContent = `Reconociendo texto… ${Math.round((m.progress||0)*100)}%`;
+    };
+    /* Modo 6 ("un solo bloque de texto"): sin él, Tesseract toma los nombres y los precios
+       de la factura como dos columnas separadas y ya no se puede saber qué precio es de qué producto. */
+    const worker = await Tesseract.createWorker('spa', 1, {logger});
+    let data;
+    try{
+      await worker.setParameters({tessedit_pageseg_mode: '6'});
+      ({ data } = await worker.recognize(lectura));
+    }finally{
+      worker.terminate();
+    }
     const parsed = parsearFactura(data.text || '');
     revision = {foto: miniatura, tienda: parsed.tienda, total: parsed.total, fecha: hoyDate() && iso(hoyDate()), items: parsed.items, texto: data.text || ''};
     mostrarRevision();
@@ -761,7 +774,15 @@ function aNumero(s){
   const n = parseFloat(String(s).replace(/\./g,'').replace(',','.'));
   return isNaN(n) ? 0 : n;
 }
-function capitalizar(s){ return s.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase()); }
+/* "HUEVOS AA DE CAMPO" → "Huevos AA de Campo": conectores en minúscula, siglas cortas en mayúscula */
+function capitalizar(s){
+  const menores = ['de','del','la','las','el','los','y','en','con','sin','a','al','un','por'];
+  return s.toLowerCase().split(' ').map((w, i) => {
+    if(i > 0 && menores.includes(w)) return w;
+    if(/^[a-z]{2}$/.test(w) && !menores.includes(w)) return w.toUpperCase();
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  }).join(' ');
+}
 function sugerirCategoria(nombre){
   const n = norm(nombre);
   for(const [re, cat] of PISTAS) if(re.test(n)) return cat;
