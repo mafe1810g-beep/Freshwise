@@ -1,5 +1,5 @@
 /* =========================================================
-   FRESHWISE · Asistente "Fresi"
+   FRESHWISE · Asistente "Wisy"
    ---------------------------------------------------------
    Personaje que acompaña al usuario dentro de la app:
      · Al entrar saluda por el nombre y avisa qué está por vencer.
@@ -13,7 +13,7 @@
    por eso se carga DESPUÉS de app.js.
    ========================================================= */
 const Asistente = (() => {
-  const NOMBRE = 'Fresi';
+  const NOMBRE = 'Wisy';
   const IMG = 'img/asistente.png';
   const CARA = 'img/asistente-cara.png';
 
@@ -267,7 +267,7 @@ const Asistente = (() => {
     cont.scrollTop = cont.scrollHeight;
     setTimeout(() => {
       document.getElementById('asis-escribiendo')?.remove();
-      agregarMensaje({de: 'fresi', ...fn()});
+      agregarMensaje({de: 'wisy', ...fn()});
     }, 450);
   }
 
@@ -318,7 +318,7 @@ const Asistente = (() => {
     clearTimeout(timerSaludo);
     timerSaludo = setTimeout(() => {
       if(!sesion) return;
-      const m = {de: 'fresi', ...saludo()};
+      const m = {de: 'wisy', ...saludo()};
       agregarMensaje(m);
       if(!abierto){
         mostrarBurbuja(m);
